@@ -9,7 +9,7 @@ I build things at both ends of a business — the storefronts that run it and th
 
 ---
 
-![Portfolio Link](https://axtportfolio.com/)
+**[Portfolio Link](https://axtportfolio.com/)**
 
 ### Tech I work with
 
