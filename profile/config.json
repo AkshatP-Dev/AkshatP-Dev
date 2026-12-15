@@ -1,0 +1,84 @@
+{
+  "username": "AkshatP-Dev",
+  "name": "AKSHAT",
+  "fullName": "Akshat Pande",
+  "role": "Production systems by day, security labs by night.",
+  "location": "Jaipur, India",
+  "highlights": ["CEH v12", "AWS Cloud Practitioner", "E-Commerce Manager", "Open to security roles"],
+
+  "avatar": {
+    "file": "avatar.jpg",
+    "crop": { "left": 600, "top": 1000, "size": 700 },
+    "mask": { "type": "ellipse", "cx": 0.5, "cy": 0.5, "rx": 0.37, "ry": 0.49 }
+  },
+
+  "about": [
+    { "message": "feat: building LLMSentry, an LLM security evaluation lab", "date": "today" },
+    { "message": "learn: detection engineering, threat modelling, MITRE ATT&CK", "date": "this week" },
+    { "message": "ship: BlueWatch SOC home lab, 7 Wazuh rules mapped to ATT&CK", "date": "Aug 2026" },
+    { "message": "ship: CloudSentinel, AWS detection & response in Terraform", "date": "May 2026" },
+    { "message": "cert: AWS Certified Cloud Practitioner (CLF-C02)", "date": "Apr 2026" },
+    { "message": "cert: CEH v12, EC-Council", "date": "Aug 2025" },
+    { "message": "init: Tech Head, Think Digital @ SRM IST", "date": "Sep 2021" }
+  ],
+
+  "stack": [
+    { "name": "Python", "icon": "python" },
+    { "name": "AWS", "icon": "amazonwebservices", "fallback": "cloud" },
+    { "name": "Terraform", "icon": "terraform" },
+    { "name": "Docker", "icon": "docker" },
+    { "name": "Wazuh", "icon": "wazuh", "fallback": "eye" },
+    { "name": "Kali Linux", "icon": "kalilinux" },
+    { "name": "Wireshark", "icon": "wireshark" },
+    { "name": "Metasploit", "icon": "metasploit" },
+    { "name": "pytest", "icon": "pytest" },
+    { "name": "FastAPI", "icon": "fastapi" },
+    { "name": "Flask", "icon": "flask" },
+    { "name": "JavaScript", "icon": "javascript" },
+    { "name": "Shopify", "icon": "shopify" },
+    { "name": "HTML5", "icon": "html5" },
+    { "name": "CSS", "icon": "css" },
+    { "name": "Git", "icon": "git" }
+  ],
+
+  "projects": [
+    {
+      "name": "BlueWatch",
+      "url": "https://github.com/AkshatP-Dev/BlueWatch-SOC-Lab",
+      "description": "SOC analyst home lab: a two-VM Wazuh SIEM/XDR setup with seven custom detection rules mapped to MITRE ATT&CK and five investigated incidents.",
+      "language": "Python",
+      "tags": ["Wazuh", "Sysmon", "pytest"]
+    },
+    {
+      "name": "CloudSentinel",
+      "url": "https://github.com/AkshatP-Dev/Cloud-Sentinel-Lab",
+      "description": "AWS detection & response pipeline in Terraform: five IAM/CloudTrail misuse patterns, a hardened permission boundary and an auto-responder Lambda.",
+      "language": "Python",
+      "tags": ["Terraform", "Lambda", "IAM"]
+    },
+    {
+      "name": "HMS Security Lab",
+      "url": "https://github.com/AkshatP-Dev/HMS-Security-Lab",
+      "description": "Vulnerable and hardened builds of one Dockerised web app, showing 11 weakness-remediation pairs across the OWASP Top 10, with a pytest regression suite.",
+      "language": "Python",
+      "tags": ["Flask", "Docker", "bcrypt"]
+    },
+    {
+      "name": "LLMSentry",
+      "url": "https://axtportfolio.com/#work",
+      "status": "in progress",
+      "description": "LLM security lab: a FastAPI assistant in baseline and hardened modes, a deterministic policy engine and a 14-test prompt-injection and RAG suite.",
+      "language": "Python",
+      "tags": ["FastAPI", "OWASP LLM"]
+    }
+  ],
+
+  "links": [
+    { "label": "GitHub", "handle": "@AkshatP-Dev", "url": "https://github.com/AkshatP-Dev", "icon": "github" },
+    { "label": "LinkedIn", "handle": "in/akshat-pande-", "url": "https://linkedin.com/in/akshat-pande-", "icon": "linkedin" },
+    { "label": "Portfolio", "handle": "axtportfolio.com", "url": "https://axtportfolio.com/", "icon": "globe" },
+    { "label": "Email", "handle": "Say hello", "url": "mailto:akshatpande2102@gmail.com", "icon": "mail" }
+  ],
+
+  "languages": { "top": 5, "exclude": [], "excludeRepos": ["AkshatP-Dev"] }
+}

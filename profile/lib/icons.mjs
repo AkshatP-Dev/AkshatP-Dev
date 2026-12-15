@@ -1,0 +1,34 @@
+// Logos from simple-icons, with simple line icons for anything it doesn't have.
+import * as si from 'simple-icons';
+
+// Line icons drawn on a 24x24 grid, stroked rather than filled.
+const LINE = {
+  cloud: 'M7 18h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.3 4.5 4.5 0 0 0 7 18z',
+  shield: 'M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6zM8.5 12l2.5 2.5 4.5-5',
+  eye: 'M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  globe: 'M12 21.5a9.5 9.5 0 1 0 0-19 9.5 9.5 0 0 0 0 19zM2.5 12h19M12 2.5c2.6 2.6 3.8 5.8 3.8 9.5s-1.2 6.9-3.8 9.5c-2.6-2.6-3.8-5.8-3.8-9.5S9.4 5.1 12 2.5z',
+  mail: 'M3 5.5h18v13H3zM3.5 6l8.5 7 8.5-7',
+  linkedin: 'M3.5 3.5h17v17h-17zM8 10.5V17M8 7.2v.1M11.5 17v-6.5M11.5 13.5c0-2 1.2-3 2.7-3s2.3 1 2.3 3V17',
+  box: 'M12 2.5 3.5 7v10l8.5 4.5 8.5-4.5V7zM3.5 7l8.5 4.5L20.5 7M12 11.5v10',
+  code: 'M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4.5l-3 15',
+  repo: 'M5 3.5h12.5v14H7a2 2 0 0 0-2 2zM5 19.5a2 2 0 0 0 2 2h10.5v-4',
+  terminal: 'M3 4.5h18v15H3zM7 9l3 3-3 3M12 15h5',
+};
+
+const slugKey = (slug) => 'si' + slug.charAt(0).toUpperCase() + slug.slice(1);
+
+// Returns { kind: 'fill'|'line', path } for a 24x24 viewBox.
+export const iconFor = ({ icon, fallback }) => {
+  if (icon && si[slugKey(icon)]) return { kind: 'fill', path: si[slugKey(icon)].path };
+  if (icon && LINE[icon]) return { kind: 'line', path: LINE[icon] };
+  return { kind: 'line', path: LINE[fallback] ?? LINE.code };
+};
+
+// Draw the icon at (x, y) with the given size and colour.
+export const drawIcon = (spec, x, y, size, color) => {
+  const s = size / 24;
+  const ic = iconFor(spec);
+  const t = `translate(${x} ${y}) scale(${Number(s.toFixed(4))})`;
+  if (ic.kind === 'fill') return `<path transform="${t}" d="${ic.path}" fill="${color}"/>`;
+  return `<path transform="${t}" d="${ic.path}" fill="none" stroke="${color}" stroke-width="${Number((1.8).toFixed(2))}" stroke-linecap="round" stroke-linejoin="round"/>`;
+};
