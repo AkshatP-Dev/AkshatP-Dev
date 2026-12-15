@@ -274,7 +274,7 @@ export const streak = (ctx, t) => {
     w: FULL,
     h: 300,
     theme: t,
-    title: `${fmt(total)} contributions in the past year. Longest streak ${longest.len} days, current streak ${current.len} days.`,
+    title: `${fmt(total)} contributions in the past year. Longest streak ${longest.len} ${longest.len === 1 ? 'day' : 'days'}, current streak ${current.len} ${current.len === 1 ? 'day' : 'days'}.`,
   });
   c.add(c.frame({ title: 'Contributions', hint: 'past year', sample: data.sample }));
   const pitch = 15;
