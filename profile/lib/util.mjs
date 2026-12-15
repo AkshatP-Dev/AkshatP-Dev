@@ -87,3 +87,22 @@ export const fmtShort = (iso) => {
   const d = new Date(iso + 'T00:00:00Z');
   return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
 };
+
+// WCAG contrast ratio between two hex colours.
+const relLum = (h) => {
+  const v = h.replace('#', '');
+  const ch = [0, 2, 4].map((i) => parseInt(v.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+};
+export const contrast = (a, b) => {
+  const [x, y] = [relLum(a), relLum(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+};
+
+// Keep a brand colour's hue but nudge it lighter or darker until it stands out on `bg`.
+export const legible = (color, bg, min = 2.4) => {
+  const toward = relLum(bg) > 0.4 ? '#000000' : '#FFFFFF';
+  let c = color;
+  for (let t = 0.1; contrast(c, bg) < min && t <= 1; t += 0.1) c = mix(color, toward, t);
+  return c;
+};

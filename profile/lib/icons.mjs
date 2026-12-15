@@ -17,12 +17,15 @@ const LINE = {
 
 const slugKey = (slug) => 'si' + slug.charAt(0).toUpperCase() + slug.slice(1);
 
-// Returns { kind: 'fill'|'line', path } for a 24x24 viewBox.
-export const iconFor = ({ icon, fallback }) => {
-  if (icon && si[slugKey(icon)]) return { kind: 'fill', path: si[slugKey(icon)].path };
-  if (icon && LINE[icon]) return { kind: 'line', path: LINE[icon] };
-  return { kind: 'line', path: LINE[fallback] ?? LINE.code };
+// Returns { kind: 'fill'|'line', path, hex } for a 24x24 viewBox. `hex` is the brand colour, if known.
+export const iconFor = ({ icon, fallback, color }) => {
+  const s = icon && si[slugKey(icon)];
+  if (s) return { kind: 'fill', path: s.path, hex: color ?? '#' + s.hex };
+  if (icon && LINE[icon]) return { kind: 'line', path: LINE[icon], hex: color };
+  return { kind: 'line', path: LINE[fallback] ?? LINE.code, hex: color };
 };
+
+export const brandColor = (spec) => iconFor(spec).hex;
 
 // Draw the icon at (x, y) with the given size and colour.
 export const drawIcon = (spec, x, y, size, color) => {

@@ -12,7 +12,7 @@ const root = join(here, '..');
 const config = JSON.parse(await readFile(join(here, 'config.json'), 'utf8'));
 const data = loadData(join(here, 'data', 'github.json'), config);
 const face =
-  (await faceGrid(join(here, config.avatar?.file ?? 'avatar.jpg'), config.avatar)) ??
+  (await faceGrid(join(here, config.avatar?.file ?? 'avatar.jpg'), config.avatar, config.avatar?.grid ?? 40)) ??
   monogramGrid(config.fullName.split(/\s+/).map((w) => w[0]).join(''));
 
 if (data.sample) console.log('No profile/data/github.json yet: rendering with labelled sample data.');

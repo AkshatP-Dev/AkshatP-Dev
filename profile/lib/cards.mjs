@@ -2,9 +2,9 @@
 // ctx = { config, data, face }
 import { Card } from './card.mjs';
 import { pixelText } from './pixelfont.mjs';
-import { drawIcon } from './icons.mjs';
+import { brandColor, drawIcon } from './icons.mjs';
 import { streaks, languageSquares } from './data.mjs';
-import { esc, fmt, fmtDate, fmtShort, monthName, ramp, rng, round, shortHash, textWidth, wrap } from './util.mjs';
+import { fmt, fmtDate, mix, fmtShort, legible, monthName, ramp, rng, round, shortHash, textWidth, wrap } from './util.mjs';
 
 const FULL = 1280;
 const HALF = 630;
@@ -15,14 +15,14 @@ export const header = (ctx, t) => {
   const c = new Card({ w: FULL, h: 420, theme: t, title: `${config.fullName}: ${config.role}` });
   c.add(c.frame());
 
-  // Photo as a 40x40 grid. Light mode: darker photo = deeper red. Dark mode: lighter photo = brighter red.
+  // Photo as a grid of squares. Light mode: darker photo = deeper blue. Dark mode: lighter photo = brighter blue.
   const n = face.length;
-  const pitch = 9;
-  const cell = 7.4;
+  const box = 360;
+  const pitch = box / n;
+  const cell = round(pitch * 0.84);
   const ox = 34;
   const oy = 30;
-  const lightRamp = ramp([t.sq[1], t.sq[2], t.sq[3], t.sq[4], '#5C0508'], 7);
-  const darkRamp = ramp(['#3A0E11', t.sq[1], t.sq[2], t.sq[3], t.sq[4], '#FF9C99'], 7);
+  const shades = ramp(t.face, 9);
   const rand = rng('face:' + config.username);
   const cells = [];
   for (let r = 0; r < n; r++)
@@ -31,13 +31,15 @@ export const header = (ctx, t) => {
       const x = round(ox + col * pitch);
       const y = round(oy + r * pitch);
       if (!f.fg) {
-        cells.push(`<rect x="${x}" y="${y}" width="${cell}" height="${cell}" rx="1.6" fill="${t.sq[0]}"/>`);
+        cells.push(`<rect x="${x}" y="${y}" width="${cell}" height="${cell}" rx="1.4" fill="${t.sq[0]}"/>`);
         continue;
       }
-      const fill = t.mode === 'light' ? lightRamp[6 - f.level] : darkRamp[f.level];
+      // "ink": how strongly this square is coloured.
+      const ink = t.mode === 'light' ? 0.08 + 0.92 * Math.pow(1 - f.v, 0.8) : f.v;
+      const fill = shades[Math.min(8, Math.floor(ink * 9))];
       const dist = Math.hypot(col - n / 2, r - n * 0.45) / (n * 0.7);
       const delay = 0.1 + dist * 1.6 + rand() * 0.25;
-      cells.push(`<rect x="${x}" y="${y}" width="${cell}" height="${cell}" rx="1.6" fill="${fill}" class="${c.a('pop', delay)}"/>`);
+      cells.push(`<rect x="${x}" y="${y}" width="${cell}" height="${cell}" rx="1.4" fill="${fill}" class="${c.a('pop', delay)}"/>`);
     }
   c.add(`<g>${cells.join('')}</g>`);
 
@@ -130,7 +132,7 @@ export const about = (ctx, t) => {
     if (i < items.length - 1)
       c.add(`<rect x="${gx - 1.5}" y="${y}" width="3" height="${step}" fill="${t.sq[2]}" class="${c.a('grow', d + 0.15)}"/>`);
     c.add(`<rect x="${gx - 8}" y="${y - 8}" width="16" height="16" rx="4" fill="${i === 0 ? t.hi : t.sq[3]}" class="${c.a('pop', d)}"/>`);
-    const hash = shortHash(it.message + '|' + it.date);
+    const hash = shortHash(it.message);
     let x = 80;
     const parts = [c.text(x, y + 6, hash, { size: 17, weight: 700, fill: t.hi })];
     x += textWidth(hash + ' ', 17);
@@ -139,11 +141,9 @@ export const about = (ctx, t) => {
       parts.push(c.text(x, y + 6, head, { size: 17, weight: 700, fill: t.text }));
       x += textWidth(head + ' ', 17);
     }
-    const date = it.date ?? '';
-    const room = Math.floor((FULL - 40 - textWidth(date, 15) - 24 - x) / (17 * 0.6));
+    const room = Math.floor((FULL - 40 - x) / (17 * 0.6));
     const msg = it.message.length > room ? it.message.slice(0, room - 1) + '…' : it.message;
     parts.push(c.text(x, y + 6, msg, { size: 17 }));
-    parts.push(c.text(FULL - 40, y + 6, date, { size: 15, fill: t.muted, anchor: 'end' }));
     c.add(`<g class="${c.a('slide', d + 0.05)}">${parts.join('')}</g>`);
   });
   // A prompt with a blinking square cursor.
@@ -174,10 +174,12 @@ export const stack = (ctx, t) => {
     const x = 40 + (i % per) * (tile + gap);
     const y = y0 + Math.floor(i / per) * (tile + gap);
     const size = tool.name.length > 12 ? 13 : 15;
+    const brand = brandColor(tool) ?? t.hi;
+    const tint = mix(t.sq[0], brand, t.mode === 'light' ? 0.07 : 0.1);
     c.add(
       `<g transform="translate(${round(x)} ${y})"><g class="${c.a('flip', 0.3 + i * 0.13)}">` +
-        `<rect width="${round(tile)}" height="${round(tile)}" rx="12" fill="${t.sq[0]}" stroke="${t.border}"/>` +
-        drawIcon(tool, round((tile - 52) / 2), 24, 52, t.hi) +
+        `<rect width="${round(tile)}" height="${round(tile)}" rx="12" fill="${tint}" stroke="${mix(t.border, brand, 0.25)}"/>` +
+        drawIcon(tool, round((tile - 52) / 2), 24, 52, legible(brand, tint)) +
         c.text(tile / 2, tile - 22, tool.name, { size, anchor: 'middle' }) +
         '</g></g>',
     );
@@ -223,10 +225,7 @@ export const stats = (ctx, t) => {
 };
 
 // ---------------------------------------------------------------- 5. Languages
-const langColors = (t) =>
-  t.mode === 'light'
-    ? ['#9A0B10', '#E1141A', '#F08A80', '#F7C6BF', '#7A5E5A', '#D7C2BC']
-    : ['#FF5A5E', '#E1141A', '#9A1218', '#5A0D12', '#A98F8B', '#4E3B39'];
+const langColors = (t) => t.langs;
 
 export const languages = (ctx, t) => {
   const { data, config } = ctx;
@@ -307,7 +306,7 @@ export const streak = (ctx, t) => {
   // The longest streak lights up one day at a time.
   if (longest.len > 0) {
     const stepT = Math.min(0.12, 2.6 / longest.len);
-    const ring = t.mode === 'dark' ? '#FFD2CF' : '#5C0508';
+    const ring = t.ring;
     const glow = [];
     for (let k = 0; k < longest.len; k++) {
       const { col, row } = pos(longest.from + k);
@@ -326,7 +325,7 @@ export const streak = (ctx, t) => {
   c.add(c.text(right - 5 * pitch - 10, ly + 10, 'Less', { size: 12, fill: t.muted, anchor: 'end' }));
   t.sq.forEach((col, i) => c.add(`<rect x="${right - (5 - i) * pitch + 3}" y="${ly}" width="${cell}" height="${cell}" rx="2.5" fill="${col}"/>`));
   c.add(c.text(right + 8, ly + 10, 'More', { size: 12, fill: t.muted }));
-  c.add(`<rect x="${x0}" y="${ly}" width="${cell}" height="${cell}" rx="2.5" fill="${t.hi}" stroke="${t.mode === 'dark' ? '#FFD2CF' : '#5C0508'}" stroke-width="1.2"/>`);
+  c.add(`<rect x="${x0}" y="${ly}" width="${cell}" height="${cell}" rx="2.5" fill="${t.hi}" stroke="${t.ring}" stroke-width="1.2"/>`);
   c.add(c.text(x0 + 20, ly + 10, 'longest streak', { size: 12, fill: t.muted }));
   c.add('</g>');
 

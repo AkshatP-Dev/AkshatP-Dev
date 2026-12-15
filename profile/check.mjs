@@ -10,8 +10,9 @@ const files = (await readdir(dir)).filter((f) => f.endsWith('.svg')).sort();
 const problems = [];
 for (const f of files) {
   const svg = await readFile(join(dir, f), 'utf8');
-  if (/<script|on\w+=|<foreignObject/i.test(svg)) problems.push(`${f}: has script or event handlers`);
-  if (/(href|src)="(?!#|data:)/i.test(svg) || /url\((?!#|data:)/i.test(svg)) problems.push(`${f}: refers to an outside file`);
+  const markup = svg.replace(/url\(data:[^)]*\)/g, 'url(data:)'); // ignore embedded font bytes
+  if (/<script|\son\w+\s*=|<foreignObject/i.test(markup)) problems.push(`${f}: has script or event handlers`);
+  if (/(href|src)="(?!#|data:)/i.test(markup) || /url\((?!#|data:)/i.test(markup)) problems.push(`${f}: refers to an outside file`);
   if (!svg.includes('@font-face')) problems.push(`${f}: font not embedded`);
   if (svg.length > 1_000_000) problems.push(`${f}: larger than 1 MB`);
   try {
