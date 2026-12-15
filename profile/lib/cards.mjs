@@ -2,7 +2,7 @@
 // ctx = { config, data, face }
 import { Card } from './card.mjs';
 import { pixelText } from './pixelfont.mjs';
-import { brandColor, drawIcon } from './icons.mjs';
+import { brandColor, drawIcon, drawLogo, hasLogo } from './icons.mjs';
 import { streaks, languageSquares } from './data.mjs';
 import { fmt, fmtDate, mix, fmtShort, legible, monthName, ramp, rng, round, shortHash, textWidth, wrap } from './util.mjs';
 
@@ -179,7 +179,9 @@ export const stack = (ctx, t) => {
     c.add(
       `<g transform="translate(${round(x)} ${y})"><g class="${c.a('flip', 0.3 + i * 0.13)}">` +
         `<rect width="${round(tile)}" height="${round(tile)}" rx="12" fill="${tint}" stroke="${mix(t.border, brand, 0.25)}"/>` +
-        drawIcon(tool, round((tile - 52) / 2), 24, 52, legible(brand, tint)) +
+        (hasLogo(tool)
+          ? drawLogo(tool, round((tile - 56) / 2), 22, 56, t.mode)
+          : drawIcon(tool, round((tile - 52) / 2), 24, 52, legible(brand, tint))) +
         c.text(tile / 2, tile - 22, tool.name, { size, anchor: 'middle' }) +
         '</g></g>',
     );

@@ -35,3 +35,28 @@ export const drawIcon = (spec, x, y, size, color) => {
   if (ic.kind === 'fill') return `<path transform="${t}" d="${ic.path}" fill="${color}"/>`;
   return `<path transform="${t}" d="${ic.path}" fill="none" stroke="${color}" stroke-width="${Number((1.8).toFixed(2))}" stroke-linecap="round" stroke-linejoin="round"/>`;
 };
+
+// Full-colour logos (from devicon, MIT) live in profile/logos/<icon>.svg, 128x128.
+// A few have near-black parts that vanish on a dark tile; those get swapped to white in dark mode.
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const LOGO_DIR = fileURLToPath(new URL('../logos/', import.meta.url));
+const DARK_SWAP = {
+  amazonwebservices: { '#252f3e': '#FFFFFF' },
+  flask: { '#010101': '#E6F8FC' },
+  docker: { '#3a4d54': '#9FB7C2' },
+};
+
+export const hasLogo = ({ icon }) => !!icon && existsSync(LOGO_DIR + icon + '.svg');
+
+export const drawLogo = ({ icon }, x, y, size, mode) => {
+  const src = readFileSync(LOGO_DIR + icon + '.svg', 'utf8');
+  const viewBox = (src.match(/viewBox="([^"]+)"/) ?? [, '0 0 128 128'])[1];
+  let body = src.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+  // Keep ids unique inside the card.
+  body = body.replace(/id="([^"]+)"/g, `id="lg-${icon}-$1"`).replace(/url\(#([^)]+)\)/g, `url(#lg-${icon}-$1)`);
+  if (mode === 'dark')
+    for (const [from, to] of Object.entries(DARK_SWAP[icon] ?? {})) body = body.replace(new RegExp(from, 'gi'), to);
+  return `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="${viewBox}">${body.trim()}</svg>`;
+};

@@ -42,9 +42,9 @@
     { "name": "FastAPI", "icon": "fastapi" },
     { "name": "Flask", "icon": "flask" },
     { "name": "JavaScript", "icon": "javascript" },
-    { "name": "Shopify", "icon": "shopify" },
+    { "name": "Shopify", "icon": "shopify", "color": "#95BF47" },
     { "name": "HTML5", "icon": "html5" },
-    { "name": "CSS", "icon": "css" },
+    { "name": "CSS", "icon": "css3", "color": "#1572B6" },
     { "name": "Git", "icon": "git" }
   ],
 
